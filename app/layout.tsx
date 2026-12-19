@@ -58,6 +58,12 @@ export const metadata: Metadata = {
   title: 'Taskify',
   description: 'Plan your day in two minutes.',
   applicationName: 'Taskify',
+  /**
+   * Without this there is no <link rel="manifest">, and Chrome will not
+   * offer to install the app however complete the manifest file is. It was
+   * sitting in public/ being served to nobody.
+   */
+  manifest: '/manifest.webmanifest',
   appleWebApp: { capable: true, title: 'Taskify', statusBarStyle: 'black-translucent' },
   formatDetection: { telephone: false, date: false, address: false, email: false },
 };
@@ -65,14 +71,16 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
-  // The design is a 390px single column; zooming it sideways helps nobody.
-  userScalable: false,
+  // Pinch-zoom stays ON. The design is a 390px single column so zooming
+  // sideways is not much use — but blocking it is a WCAG 1.4.4 failure, and
+  // someone who needs to magnify a 13px timestamp is exactly the person a
+  // planner should not fight.
+  userScalable: true,
   viewportFit: 'cover',
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
-    { media: '(prefers-color-scheme: dark)', color: '#111315' },
-  ],
+  // themeColor is deliberately NOT set here. Next would emit one meta tag
+  // per prefers-color-scheme, and this app has four themes that do not
+  // follow the OS setting. THEME_SCRIPT writes a single tag from THEME_BG
+  // before first paint, and the picker keeps it current.
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
