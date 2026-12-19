@@ -69,6 +69,30 @@ export function SettingsScreen({ email, userId }: { email: string | null; userId
         </p>
       </Section>
 
+      <Section
+        title="Break"
+        note="Time Taskify will not plan into. Suggestions skip it, pushing the day will not land a task on it, and it draws as a dashed block on the strip."
+      >
+        <div className="flex flex-wrap gap-2">
+          {[0, 30, 45, 60].map((min) => (
+            <Chip
+              key={min}
+              active={prefs.breakLengthMin === min}
+              onClick={() => void update({ breakLengthMin: min }, 'Break')}
+            >
+              {min === 0 ? 'None' : formatDuration(min)}
+            </Chip>
+          ))}
+        </div>
+        {prefs.breakLengthMin > 0 ? (
+          <TimeField
+            label="Starts"
+            value={prefs.breakStartMin}
+            onChange={(v) => void update({ breakStartMin: v }, 'Break')}
+          />
+        ) : null}
+      </Section>
+
       <Section title="Reminders" note="One a day each. No streaks, no nagging.">
         <TimeField label="Plan" value={prefs.planAtMin} onChange={(v) => void update({ planAtMin: v }, 'Plan reminder')} />
         <TimeField label="Shutdown" value={prefs.shutdownAtMin} onChange={(v) => void update({ shutdownAtMin: v }, 'Shutdown reminder')} />

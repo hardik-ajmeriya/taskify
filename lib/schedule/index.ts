@@ -18,6 +18,25 @@ export type Prefs = {
   workEndMin: number;
 };
 
+export type BreakPrefs = { breakStartMin: number; breakLengthMin: number };
+
+/**
+ * The user's recurring break, as a busy span — or null when there is none.
+ *
+ * A length of 0 means no break, so the default (13:00, 0 minutes) carves
+ * nothing out of anyone's day until they ask for it.
+ *
+ * This is deliberately a CONVERTER rather than an argument to freeGaps.
+ * freeGaps already takes a list of busy spans; teaching it about a second
+ * kind of busy would mean every caller passes prefs it does not otherwise
+ * need, and the function that is easiest to test is the one that knows least.
+ */
+export function breakToBusy(prefs: BreakPrefs): Busy | null {
+  if (prefs.breakLengthMin <= 0) return null;
+  if (prefs.breakStartMin + prefs.breakLengthMin > 1440) return null;
+  return { startMin: prefs.breakStartMin, lengthMin: prefs.breakLengthMin };
+}
+
 /** Anything that occupies time, reduced to the one shape the maths needs. */
 export type Busy = { startMin: number; lengthMin: number };
 

@@ -25,6 +25,7 @@ export function DayStrip({
   events,
   nowTaskId,
   hour12,
+  breakMin,
 }: {
   fromMin: number;
   toMin: number;
@@ -32,6 +33,8 @@ export function DayStrip({
   events: Busy[];
   nowTaskId: string | null;
   hour12: boolean;
+  /** The recurring break, so it can be drawn as an outline rather than a fill. */
+  breakMin: Busy | null;
 }) {
   const nowMin = useNowMinutes();
   const span = Math.max(1, toMin - fromMin);
@@ -46,7 +49,10 @@ export function DayStrip({
       key: `e-${e.startMin}`,
       startMin: e.startMin,
       lengthMin: e.lengthMin,
-      tone: 'event' as const,
+      tone:
+        breakMin !== null && e.startMin === breakMin.startMin && e.lengthMin === breakMin.lengthMin
+          ? ('break' as const)
+          : ('event' as const),
     })),
     ...tasks
       .filter((t) => t.start_min !== null)
@@ -78,6 +84,7 @@ export function DayStrip({
               bottom: 0,
               borderRadius: 4,
               background: TONE[b.tone],
+              border: b.tone === 'break' ? '1px dashed var(--muted)' : undefined,
               opacity: b.tone === 'done' ? 0.5 : 1,
             }}
           />
@@ -126,4 +133,7 @@ const TONE = {
   todo: 'var(--accent-tint)',
   done: 'var(--accent-tint)',
   event: 'var(--busy)',
+  // The break is drawn as an outline, not a fill: it is time the user chose
+  // to keep empty, and filling it would read as another commitment.
+  break: 'transparent',
 } as const;

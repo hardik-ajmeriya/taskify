@@ -23,6 +23,8 @@ export type ProfilePatch = Partial<{
   locale: string;
   theme: 'daylight' | 'graphite';
   hour12: boolean;
+  break_start_min: number;
+  break_length_min: number;
   work_start_min: number;
   work_end_min: number;
   plan_at_min: number;

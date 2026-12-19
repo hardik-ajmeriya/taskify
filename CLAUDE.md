@@ -80,7 +80,7 @@ Decisions. It can be removed.
 ```bash
 npm run dev              # next dev
 npm run build            # next build
-npm test                 # vitest run — expect 121 tests
+npm test                 # vitest run — expect 126 tests
 npm run typecheck        # tsc --noEmit  ← the one that matters
 npm run db:push          # apply migrations
 npm run db:types         # regenerate lib/db/database.types.ts
@@ -176,7 +176,7 @@ lib/
   sync/    merge.ts flush.ts apply.ts
   schedule/index.ts
   actions/ today.ts auth.ts profile.ts plan.ts
-supabase/migrations/   9 migrations
+supabase/migrations/   10 migrations
 tests/     unit/ integration/     121 tests
 scripts/   verify-stage1 check-env verify-stage3 diagnose-admin build-illustrations.py
 ```
@@ -275,7 +275,7 @@ found in storage" is exactly that.
 ## 11. Current state
 
 ### Built
-Schema, RLS, triggers, 9 migrations · Dexie v2 · quick-add parser · sync queue
+Schema, RLS, triggers, 10 migrations · Dexie v2 · quick-add parser · sync queue
 and merge · Today (strip, NOW card, up next, needs-time, overrun banner) ·
 Inbox · Week · Done · Plan · Shutdown · Focus mode · Settings · profile with
 name and avatar · onboarding carousel · theme switching · illustrations
@@ -293,14 +293,10 @@ pipeline · auth: password, Google, magic link, reset.
 |---|---|
 | `chrono-node` measured (13 KB gz) then **rejected** | Behaviour, not size: the brief says never guess a time |
 | Focus counts **this sitting**, not the planned slot | Open a 30m task 10m late and you still get 30m. The NOW card keeps the plan. They are allowed to disagree; `detectOverrun` reconciles them with a tap |
-| Lunch is a **recurring break in `profiles`** | *(see Open, below — migration not written yet)* |
+| Lunch is a **recurring break in `profiles`** | `break_start_min` / `break_length_min`, migration 0010. Length 0 = no break, so nobody loses an hour to a default. Rejected the calendar-event option because it cannot draw until the Google integration ships, which is blocked |
 | Native `<input type="time">` ignores the `hour12` preference | Browsers render it in OS locale. Only a custom picker fixes it; not worth it |
 
 ### Open
-- **Lunch block migration.** Decided: `break_start_min` / `break_length_min` on
-  `profiles`, fed into `freeGaps` as a `Busy`. Not yet written. The calendar
-  alternative was rejected because it cannot draw until the Google integration
-  ships, which is blocked.
 - Remove `chrono-node` from `package.json`.
 - `.env.example` was empty until Stage 9; confirm it matches the real `.env`.
 
@@ -318,4 +314,4 @@ pipeline · auth: password, Google, magic link, reset.
 | 6 | Daily loop, Today layout corrected to Option 1 | `STAGE-6.md` · day strip + NOW card |
 | 7 | Planning layer on screen | `STAGE-7.md` · overrun banner, needs-time |
 | 8 | Password auth + reset | `STAGE-8.md` · tz bug, open redirect |
-| 9 | Git, `CLAUDE.md`, `.env.example` | this file |
+| 9 | Git, `CLAUDE.md`, `.env.example`, Lunch break | this file · migration 0010 |

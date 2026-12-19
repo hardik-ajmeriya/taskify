@@ -21,6 +21,8 @@ export type Prefs = {
   tz: string;
   theme: 'daylight' | 'graphite';
   hour12: boolean;
+  breakStartMin: number;
+  breakLengthMin: number;
   workStartMin: number;
   workEndMin: number;
   planAtMin: number;
@@ -34,6 +36,8 @@ export const DEFAULT_PREFS: Prefs = {
   tz: 'Asia/Kolkata',
   theme: 'graphite',
   hour12: true,
+  breakStartMin: 780,
+  breakLengthMin: 0,
   workStartMin: 540,
   workEndMin: 1080,
   planAtMin: 540,
@@ -46,6 +50,8 @@ const KEYS = [
   'avatarUrl',
   'theme',
   'hour12',
+  'breakStartMin',
+  'breakLengthMin',
   'planAtMin',
   'shutdownAtMin',
   'workStartMin',
@@ -60,6 +66,8 @@ function fromProfile(p: Profile): Prefs {
     tz: p.tz,
     theme: p.theme,
     hour12: p.hour12,
+    breakStartMin: p.break_start_min,
+    breakLengthMin: p.break_length_min,
     workStartMin: p.work_start_min,
     workEndMin: p.work_end_min,
     planAtMin: p.plan_at_min,
@@ -74,6 +82,8 @@ const toColumns = (patch: Partial<Prefs>): ProfilePatch => ({
   ...(patch.tz !== undefined && { tz: patch.tz }),
   ...(patch.theme !== undefined && { theme: patch.theme }),
   ...(patch.hour12 !== undefined && { hour12: patch.hour12 }),
+  ...(patch.breakStartMin !== undefined && { break_start_min: patch.breakStartMin }),
+  ...(patch.breakLengthMin !== undefined && { break_length_min: patch.breakLengthMin }),
   ...(patch.workStartMin !== undefined && { work_start_min: patch.workStartMin }),
   ...(patch.workEndMin !== undefined && { work_end_min: patch.workEndMin }),
   ...(patch.planAtMin !== undefined && { plan_at_min: patch.planAtMin }),

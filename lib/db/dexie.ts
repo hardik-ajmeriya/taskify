@@ -60,6 +60,8 @@ export type SettingsRow = {
     | 'avatarUrl'
     | 'theme'
     | 'hour12'
+    | 'breakStartMin'
+    | 'breakLengthMin'
     | 'planAtMin'
     | 'shutdownAtMin'
     | 'workStartMin'

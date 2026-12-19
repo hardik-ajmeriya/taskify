@@ -135,6 +135,8 @@ export const Profile = z.object({
   locale: z.string(),
   theme: Theme,
   hour12: z.boolean(),
+  break_start_min: z.int().min(0).max(1440),
+  break_length_min: z.int().min(0).max(480),
   work_start_min: StartMin,
   work_end_min: z.int().min(0).max(1440),
   plan_at_min: StartMin,

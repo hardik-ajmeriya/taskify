@@ -16,7 +16,7 @@ import { QuickAdd } from '@/components/today/quick-add';
 import { EmptyDay } from '@/components/today/empty-day';
 import { TaskSheet } from '@/components/shared/task-sheet';
 import { riseIn } from '@/lib/motion/presets';
-import { detectOverrun, eventToBusy, type Busy } from '@/lib/schedule';
+import { breakToBusy, detectOverrun, eventToBusy, type Busy } from '@/lib/schedule';
 import { OverrunBanner } from '@/components/today/overrun-banner';
 import { NeedsTime } from '@/components/today/needs-time';
 
@@ -129,10 +129,23 @@ export function TodayScreen({ day }: { day: string }) {
   // The user's own hours, not a guess. freeGaps, suggest and pushDay all take
   // the same two numbers, so a nine-to-six assumption here would quietly
   // wrong-foot the whole planning flow.
-  const busyEvents: Busy[] = useMemo(
-    () => events.map((e) => eventToBusy(e, day)).filter((b): b is Busy => b !== null),
-    [events, day],
+  const lunchBusy: Busy | null = useMemo(
+    () =>
+      breakToBusy({
+        breakStartMin: prefs.breakStartMin,
+        breakLengthMin: prefs.breakLengthMin,
+      }),
+    [prefs.breakStartMin, prefs.breakLengthMin],
   );
+
+  const busyEvents: Busy[] = useMemo(() => {
+    const fromCalendar = events
+      .map((e) => eventToBusy(e, day))
+      .filter((b): b is Busy => b !== null);
+    // The recurring break is busy like anything else: it blocks suggestions,
+    // it draws on the strip, and pushDay will not land a task on top of it.
+    return lunchBusy === null ? fromCalendar : [...fromCalendar, lunchBusy];
+  }, [events, day, lunchBusy]);
 
   /**
    * The running focus session, if there is one.
@@ -261,6 +274,7 @@ export function TodayScreen({ day }: { day: string }) {
             events={busyEvents}
             nowTaskId={nowTask?.id ?? null}
             hour12={hour12}
+            breakMin={lunchBusy}
           />
 
           {overrun !== null && overrunTask !== null ? (

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   BUFFER,
   MIN_GAP,
+  breakToBusy,
   type Busy,
   collidesWithEvent,
   detectOverrun,
@@ -338,5 +339,42 @@ describe('firstFit', () => {
     expect(firstFit(60, gaps)).toBe(540);
     expect(suggest({ id: 'x', length_min: 60 }, gaps, 0)?.startMin).toBe(660);
     expect(600 - 540).toBeLessThan(60 + BUFFER);
+  });
+});
+
+describe('breakToBusy', () => {
+  it('returns null when the length is zero, so the default carves out nothing', () => {
+    expect(breakToBusy({ breakStartMin: 780, breakLengthMin: 0 })).toBeNull();
+  });
+
+  it('returns the span when a length is set', () => {
+    expect(breakToBusy({ breakStartMin: 780, breakLengthMin: 60 })).toEqual({
+      startMin: 780,
+      lengthMin: 60,
+    });
+  });
+
+  it('returns null rather than a span that runs past midnight', () => {
+    expect(breakToBusy({ breakStartMin: 1430, breakLengthMin: 60 })).toBeNull();
+  });
+
+  it('removes the break from the free gaps', () => {
+    const lunch = breakToBusy({ breakStartMin: 780, breakLengthMin: 60 });
+    expect(lunch).not.toBeNull();
+    const gaps = freeGaps([lunch!], { workStartMin: 540, workEndMin: 1080 });
+    expect(gaps).toEqual([
+      [540, 780],
+      [840, 1080],
+    ]);
+  });
+
+  it('stops suggest offering the break to a task that would fit there', () => {
+    const lunch = breakToBusy({ breakStartMin: 780, breakLengthMin: 60 })!;
+    // 09:00-13:00 is already full, so the only room left is after the break.
+    const busy = [{ startMin: 540, lengthMin: 240 }, lunch];
+    const gaps = freeGaps(busy, { workStartMin: 540, workEndMin: 1080 });
+    const s = suggest({ id: 't', length_min: 30 }, gaps, 700);
+    expect(s).not.toBeNull();
+    expect(s!.startMin).toBeGreaterThanOrEqual(840);
   });
 });
