@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useTransition } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { m } from 'motion/react';
 import {
@@ -188,8 +189,9 @@ export function LoginScreen({ initialError }: { initialError?: string }) {
               </button>
 
               {mode === 'signin' ? (
-                <a
+                <Link
                   href="/forgot"
+                  prefetch
                   style={{
                     color: 'var(--muted)',
                     fontSize: 'var(--text-meta)',
@@ -197,7 +199,7 @@ export function LoginScreen({ initialError }: { initialError?: string }) {
                   }}
                 >
                   Forgot password?
-                </a>
+                </Link>
               ) : null}
             </div>
 

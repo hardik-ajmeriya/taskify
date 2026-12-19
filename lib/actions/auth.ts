@@ -199,11 +199,37 @@ export async function requestPasswordReset(formData: FormData): Promise<SignInRe
   const supabase = await createClient();
   const origin = (await headers()).get('origin') ?? '';
 
-  await supabase.auth.resetPasswordForEmail(email, {
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
     redirectTo: `${origin}/api/auth/callback?next=/reset`,
   });
 
+  /**
+   * Rate limiting is the ONE failure worth showing.
+   *
+   * Everything else is swallowed on purpose, because an unauthenticated
+   * endpoint that distinguishes outcomes tells anyone who asks which
+   * addresses have accounts. A rate limit leaks nothing: it is counted per
+   * sender and per address requested, whether or not an account exists, so
+   * saying so cannot be used to probe.
+   *
+   * Swallowing it was actively harmful — the screen said "check your email"
+   * while the provider had refused to send anything, which looks like a
+   * broken app rather than a quota.
+   */
+  if (error !== null && isRateLimited(error)) {
+    return {
+      ok: false,
+      message: 'Too many emails just now. Wait a minute, then try again.',
+    };
+  }
+
   return { ok: true, email };
+}
+
+function isRateLimited(error: { status?: number; code?: string; message: string }): boolean {
+  if (error.status === 429) return true;
+  if (error.code === 'over_email_send_rate_limit') return true;
+  return /rate limit|too many requests|security purposes/i.test(error.message);
 }
 
 /**
