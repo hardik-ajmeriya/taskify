@@ -10,6 +10,9 @@
 import type { Project, Task } from '@/lib/schema';
 import { addDays } from '@/lib/time';
 
+/** Under two planned hours, a week is quiet rather than failed. */
+export const QUIET_WEEK_MIN = 120;
+
 /** Monday first, matching weekStartOf. */
 export const LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'] as const;
 
@@ -45,7 +48,12 @@ export type WeekReview = {
  * a bad week bad is a planner people stop opening on bad weeks.
  */
 export function headlineFor(percent: number, plannedMin: number): string {
-  if (plannedMin === 0) return 'A quiet week';
+  // A week with barely anything in it did not "get away" — there was nothing
+  // to lose. Seen in testing: one unfinished hour produced "The week got
+  // away", which is both untrue and the sort of line that makes people stop
+  // opening the app. Below two hours planned, the week was quiet, whatever
+  // the percentage says.
+  if (plannedMin < QUIET_WEEK_MIN) return 'A quiet week';
   if (percent >= 95) return 'You cleared the week';
   if (percent >= 75) return 'A steady week';
   if (percent >= 40) return 'Half the week landed';

@@ -128,6 +128,10 @@ describe('buildReview', () => {
 describe('headlineFor', () => {
   it('never scolds and never congratulates on an empty week', () => {
     expect(headlineFor(0, 0)).toBe('A quiet week');
+    // One unfinished hour is not a failed week.
+    expect(headlineFor(0, 60)).toBe('A quiet week');
+    expect(headlineFor(0, 119)).toBe('A quiet week');
+    expect(headlineFor(0, 120)).toBe('The week got away');
     expect(headlineFor(100, 600)).toBe('You cleared the week');
     expect(headlineFor(90, 600)).toBe('A steady week');
     expect(headlineFor(50, 600)).toBe('Half the week landed');
