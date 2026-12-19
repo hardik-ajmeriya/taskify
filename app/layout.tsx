@@ -34,10 +34,21 @@ const jakarta = Plus_Jakarta_Sans({
   preload: false,
 });
 
-/** Meadow and Forest only — a serif, so it is never preloaded either. */
+/**
+ * Meadow and Forest only — a serif, so it is never preloaded either.
+ *
+ * Loaded as a VARIABLE font with no `weight`. Newsreader carries an optical
+ * size axis as well as weight, and asking next/font for static instances of
+ * a font shaped like that fails while parsing the stylesheet, with
+ * "Cannot read properties of null (reading '1')" out of the Google loader —
+ * an error that names neither the font nor the cause.
+ *
+ * `axes: ['opsz']` keeps the optical sizing the design relies on; the
+ * variable range covers 500 and 600 without asking for them by name.
+ */
 const newsreader = Newsreader({
   subsets: ['latin'],
-  weight: ['500', '600'],
+  axes: ['opsz'],
   display: 'swap',
   variable: '--font-newsreader',
   preload: false,

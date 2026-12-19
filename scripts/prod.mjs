@@ -12,6 +12,7 @@
  *   node scripts/prod.mjs start
  */
 import { spawn } from 'node:child_process';
+import { createRequire } from 'node:module';
 
 const mode = process.argv[2];
 if (mode !== 'build' && mode !== 'start') {
@@ -21,9 +22,14 @@ if (mode !== 'build' && mode !== 'start') {
 
 const args = mode === 'start' ? ['start', '-p', process.env.PORT ?? '3001'] : ['build'];
 
-const child = spawn('next', args, {
+// Resolve Next's own entry and run it with this Node, rather than spawning a
+// shell. `shell: true` concatenates arguments instead of escaping them, which
+// Node now warns about — and on Windows it would also need next.cmd.
+const require = createRequire(import.meta.url);
+const nextBin = require.resolve('next/dist/bin/next');
+
+const child = spawn(process.execPath, [nextBin, ...args], {
   stdio: 'inherit',
-  shell: true,
   env: { ...process.env, NEXT_DIST_DIR: '.next-prod', NODE_ENV: 'production' },
 });
 
