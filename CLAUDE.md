@@ -176,7 +176,7 @@ lib/
   sync/    merge.ts flush.ts apply.ts
   schedule/index.ts
   actions/ today.ts auth.ts profile.ts plan.ts
-supabase/migrations/   10 migrations
+supabase/migrations/   11 migrations
 tests/     unit/ integration/     129 tests
 scripts/   verify-stage1 check-env verify-stage3 diagnose-admin build-illustrations.py
 ```
@@ -185,13 +185,26 @@ scripts/   verify-stage1 check-env verify-stage3 diagnose-admin build-illustrati
 
 ## 7. Design system
 
-Tokens live in `app/globals.css` under `@theme inline` so `.dark` can override
-colour, radius **and** font. Two themes only: `daylight`, `graphite`.
+Tokens live in `app/globals.css` under `@theme inline` so a theme can override
+colour, radius **and** font. **Four themes**, keyed on `[data-theme]` rather
+than `.dark`, because two of them are dark. `.dark` is still applied to both
+dark ones so Tailwind's `dark:` variant keeps working.
+
+| Theme | Ground | Accent | Headings | Cards |
+|---|---|---|---|---|
+| `daylight` | `#ffffff` | `#2357d9` | Plus Jakarta 700 | 18px |
+| `graphite` | `#111315` | `#f2a93b` | Space Grotesk 600 | 10px |
+| `meadow` | `#f6f3ec` | `#2f6b4f` | Newsreader 500 | 14px |
+| `forest` | `#0f1512` | `#4fa97a` | Newsreader 500 | 14px |
+
+`meadow` is design direction A, "Paper Planner" — read off the swatch panel in
+`Main.dc.html`. **`forest` is the only theme with no frame behind it**: it is
+meadow on a dark ground, and that is marked in the CSS.
 
 | Token | Daylight | Graphite |
 |---|---|---|
 | `--radius-card` | 18px | 10px |
-| `--radius-now` | 24px | 24px — the one shape that does not change |
+| `--radius-now` | 24px in every theme — the one shape that does not change |
 | `--radius-pill` | 999px | 999px |
 | `--weight-heading` | 700 | 600 |
 
@@ -206,9 +219,14 @@ once and morphs it into Focus mode. Giving `layout` to list items as well is
 what turns a long list to treacle.
 
 ### Illustrations
-Built by `scripts/build-illustrations.py` — recolours masters in
-`design/illustrations-src/` to `--ink` per theme, outputs WebP to `public/ink/`.
-18 illustrations + 3 icons = 452 KB (from ~6 MB).
+Built by `scripts/build-illustrations.py` — recolours the masters in
+`design/illustrations-src/` to each theme's `--ink` and `--accent`, outputs
+WebP to `public/ink/`. **36 illustrations across four themes + 3 icons,
+699 KB.** The script reads the committed masters, so it is re-runnable:
+adding a theme is one entry in `THEMES` and one command.
+
+A browser fetches only the background-image whose `[data-theme]` rule applies,
+so nobody downloads the other three sets.
 
 ---
 
@@ -275,7 +293,7 @@ found in storage" is exactly that.
 ## 11. Current state
 
 ### Built
-Schema, RLS, triggers, 10 migrations · Dexie v2 · quick-add parser · sync queue
+Schema, RLS, triggers, 11 migrations · Dexie v2 · quick-add parser · sync queue
 and merge · Today (strip, NOW card, up next, needs-time, overrun banner) ·
 Inbox · Week · Done · Plan · Shutdown · Focus mode · Settings · profile with
 name and avatar · onboarding carousel · theme switching · illustrations
@@ -315,3 +333,4 @@ pipeline · auth: password, Google, magic link, reset.
 | 7 | Planning layer on screen | `STAGE-7.md` · overrun banner, needs-time |
 | 8 | Password auth + reset | `STAGE-8.md` · tz bug, open redirect |
 | 9 | Git, `CLAUDE.md`, `.env.example`, Lunch break | this file · migration 0010 |
+| 10 | Weekly review, share card, Meadow and Forest themes | `STAGE-7.md` · migration 0011 |
