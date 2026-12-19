@@ -151,12 +151,25 @@ export function suggest(
   nowMin: number,
 ): Suggestion | null {
   for (const [s, e] of gaps) {
-    const start = Math.max(s, nowMin + LEAD_MIN);
+    // Round UP, and round BEFORE checking the fit.
+    //
+    // roundTo5 goes to the nearest five, so the old code had two faults that
+    // happened to cancel out most of the time. Rounding down could hand back
+    // a slot closer than LEAD_MIN — at 17:52 it suggested 18:00, eight
+    // minutes' notice, when the whole point of LEAD_MIN is ten. And the fit
+    // was checked against the unrounded start, so rounding afterwards could
+    // push the task past the end of the gap it was just measured into.
+    const start = ceilTo5(Math.max(s, nowMin + LEAD_MIN));
     if (e - start >= task.length_min + BUFFER) {
-      return { taskId: task.id, startMin: roundTo5(start) };
+      return { taskId: task.id, startMin: start };
     }
   }
   return null;
+}
+
+/** Up to the next five minutes. Never earlier than what it was given. */
+export function ceilTo5(min: number): number {
+  return Math.ceil(min / 5) * 5;
 }
 
 // -------------------------------------------------------------- overrun ---

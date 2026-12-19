@@ -378,3 +378,25 @@ describe('breakToBusy', () => {
     expect(s!.startMin).toBeGreaterThanOrEqual(840);
   });
 });
+
+describe('suggest rounding', () => {
+  it('never eats into the lead time by rounding down', () => {
+    // 17:52 + 10 = 18:02. Rounding to the NEAREST five gives 18:00, which is
+    // only eight minutes away. It must round up to 18:05.
+    const result = suggest({ id: 't', length_min: 30 }, [[540, 1380]], 1072);
+    expect(result!.startMin).toBe(1085);
+    expect(result!.startMin).toBeGreaterThanOrEqual(1072 + 10);
+  });
+
+  it('checks the fit against the rounded start, not the raw one', () => {
+    // Gap ends at 1085. Raw start 1072+10 = 1082; 1085 - 1082 = 3, no fit
+    // either way — but the rounded start 1085 must not be returned as if it
+    // fitted a zero-width remainder.
+    expect(suggest({ id: 't', length_min: 30 }, [[1000, 1085]], 1072)).toBeNull();
+  });
+
+  it('leaves an exact multiple of five alone', () => {
+    const result = suggest({ id: 't', length_min: 30 }, [[540, 1080]], 600);
+    expect(result!.startMin).toBe(610);
+  });
+});
