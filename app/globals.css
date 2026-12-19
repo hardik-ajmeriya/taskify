@@ -2,10 +2,17 @@
 
 /*
  * Taskify tokens. Every value traces to a frame in the design canvas; see
- * DESIGN-TOKENS.md for the frame each one came from. Nothing here is invented.
+ * DESIGN-TOKENS.md for the frame each one came from.
  *
- * Two themes, not three: Daylight and Graphite each have 22 frames, Paper
- * Planner has one. Graphite is the dark one.
+ * FOUR themes now. Daylight and Graphite each have 22 frames. Meadow is
+ * direction A, "Paper Planner", which has one frame but a complete swatch
+ * panel — every value below is read off it. Forest is the only theme with no
+ * frame at all: it is Meadow's palette taken to a dark ground, and it is the
+ * one place in this file where a colour was chosen rather than copied.
+ *
+ * Themes are keyed on [data-theme], not on .dark, because there are now two
+ * dark ones. `.dark` is still applied to both of them so Tailwind's dark:
+ * variant keeps working.
  *
  * COLOUR IS NOT THE ONLY THING THAT SWITCHES. Radius and font family change
  * with the theme too — Daylight is soft and 18px, Graphite is sharp and 10px.
@@ -44,8 +51,8 @@
   color-scheme: light;
 }
 
-/* ---------------------------------------------- Graphite (the dark one) -- */
-.dark {
+/* ------------------------------------------------- Graphite (dark, amber) */
+[data-theme='graphite'] {
   --bg: #111315;
   --surface: #1b1e22;
   --sunken: #17191c;
@@ -68,6 +75,69 @@
   /* Space Grotesk is heavier by eye at the same weight, so Graphite's
      headings sit at 600 where Daylight's sit at 700. Straight off the frames. */
   --weight-heading: 600;
+
+  color-scheme: dark;
+}
+
+/* ------------------------------------- Meadow (direction A, Paper Planner)
+ * Warm paper, ink type, one forest-green accent. Every value here is read
+ * off the swatch panel in Main.dc.html, including the serif headings.
+ */
+[data-theme='meadow'] {
+  --bg: #f6f3ec;
+  --surface: #fffdf8;
+  --sunken: #eee9df;
+  --ink: #1f1d1a;
+  --muted: #6b655b;
+  --border: #e3ddd1;
+  --accent: #2f6b4f;
+  --accent-tint: #dce9e0;
+  --on-accent: #ffffff;
+  --on-tint: #1e4a35;
+
+  --radius-card: 14px;
+  --radius-block: 8px;
+  --radius-control: 14px;
+
+  /* The frame draws a calendar block as surface with a border rather than a
+     solid fill, so the neutral is only a shade off the paper. */
+  --busy: #d6cfc0;
+
+  --font-heading: var(--font-newsreader), ui-serif, Georgia, serif;
+  --font-body: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  /* Newsreader at 500 is the frame's heading weight — a serif at 700 on warm
+     paper reads as shouting. */
+  --weight-heading: 500;
+
+  color-scheme: light;
+}
+
+/* ------------------------------------------------ Forest (Meadow at night)
+ * THE ONLY THEME WITH NO FRAME. Meadow's structure on a dark ground: same
+ * serif headings, same 14px corners, the same green lifted until it carries
+ * on near-black. Flagged rather than passed off as designed.
+ */
+[data-theme='forest'] {
+  --bg: #0f1512;
+  --surface: #161e1a;
+  --sunken: #131a16;
+  --ink: #e8eee9;
+  --muted: #90a197;
+  --border: #243029;
+  --accent: #4fa97a;
+  --accent-tint: #1b2b22;
+  --on-accent: #0b130e;
+  --on-tint: #9fd3b5;
+
+  --radius-card: 14px;
+  --radius-block: 8px;
+  --radius-control: 14px;
+
+  --busy: #3c4a42;
+
+  --font-heading: var(--font-newsreader), ui-serif, Georgia, serif;
+  --font-body: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --weight-heading: 500;
 
   color-scheme: dark;
 }
@@ -183,13 +253,13 @@
 /*
  * The ink illustrations.
  *
- * Two copies of each exist, recoloured at build time by
+ * One copy per theme exists, recoloured at build time by
  * scripts/build-illustrations.py: ink -> --ink, the artwork's green -> --accent.
  *
  * They are background-images rather than <img> on purpose. A browser fetches
  * only the background-image whose rule actually applies, so a Daylight user
- * never downloads the Graphite copy — which a <picture> cannot do here,
- * because the theme is a class, not a media query. It also means no CSS
+ * never downloads the other three — which a <picture> cannot do here,
+ * because the theme is an attribute, not a media query. It also means no CSS
  * filter anywhere in the app, so there is nothing for someone to animate by
  * accident later.
  */
@@ -201,29 +271,47 @@
   }
 
   .ink-capture { background-image: url('/ink/capture-daylight.webp'); }
-  .dark .ink-capture { background-image: url('/ink/capture-graphite.webp'); }
+  [data-theme='graphite'] .ink-capture { background-image: url('/ink/capture-graphite.webp'); }
+  [data-theme='meadow'] .ink-capture { background-image: url('/ink/capture-meadow.webp'); }
+  [data-theme='forest'] .ink-capture { background-image: url('/ink/capture-forest.webp'); }
 
   .ink-plan { background-image: url('/ink/plan-daylight.webp'); }
-  .dark .ink-plan { background-image: url('/ink/plan-graphite.webp'); }
+  [data-theme='graphite'] .ink-plan { background-image: url('/ink/plan-graphite.webp'); }
+  [data-theme='meadow'] .ink-plan { background-image: url('/ink/plan-meadow.webp'); }
+  [data-theme='forest'] .ink-plan { background-image: url('/ink/plan-forest.webp'); }
 
   .ink-shutdown { background-image: url('/ink/shutdown-daylight.webp'); }
-  .dark .ink-shutdown { background-image: url('/ink/shutdown-graphite.webp'); }
+  [data-theme='graphite'] .ink-shutdown { background-image: url('/ink/shutdown-graphite.webp'); }
+  [data-theme='meadow'] .ink-shutdown { background-image: url('/ink/shutdown-meadow.webp'); }
+  [data-theme='forest'] .ink-shutdown { background-image: url('/ink/shutdown-forest.webp'); }
 
   .ink-calendar { background-image: url('/ink/calendar-daylight.webp'); }
-  .dark .ink-calendar { background-image: url('/ink/calendar-graphite.webp'); }
+  [data-theme='graphite'] .ink-calendar { background-image: url('/ink/calendar-graphite.webp'); }
+  [data-theme='meadow'] .ink-calendar { background-image: url('/ink/calendar-meadow.webp'); }
+  [data-theme='forest'] .ink-calendar { background-image: url('/ink/calendar-forest.webp'); }
 
   .ink-reminders { background-image: url('/ink/reminders-daylight.webp'); }
-  .dark .ink-reminders { background-image: url('/ink/reminders-graphite.webp'); }
+  [data-theme='graphite'] .ink-reminders { background-image: url('/ink/reminders-graphite.webp'); }
+  [data-theme='meadow'] .ink-reminders { background-image: url('/ink/reminders-meadow.webp'); }
+  [data-theme='forest'] .ink-reminders { background-image: url('/ink/reminders-forest.webp'); }
 
   .ink-offline { background-image: url('/ink/offline-daylight.webp'); }
-  .dark .ink-offline { background-image: url('/ink/offline-graphite.webp'); }
+  [data-theme='graphite'] .ink-offline { background-image: url('/ink/offline-graphite.webp'); }
+  [data-theme='meadow'] .ink-offline { background-image: url('/ink/offline-meadow.webp'); }
+  [data-theme='forest'] .ink-offline { background-image: url('/ink/offline-forest.webp'); }
 
   .ink-welcome { background-image: url('/ink/welcome-daylight.webp'); }
-  .dark .ink-welcome { background-image: url('/ink/welcome-graphite.webp'); }
+  [data-theme='graphite'] .ink-welcome { background-image: url('/ink/welcome-graphite.webp'); }
+  [data-theme='meadow'] .ink-welcome { background-image: url('/ink/welcome-meadow.webp'); }
+  [data-theme='forest'] .ink-welcome { background-image: url('/ink/welcome-forest.webp'); }
 
   .ink-inbox-empty { background-image: url('/ink/inbox-empty-daylight.webp'); }
-  .dark .ink-inbox-empty { background-image: url('/ink/inbox-empty-graphite.webp'); }
+  [data-theme='graphite'] .ink-inbox-empty { background-image: url('/ink/inbox-empty-graphite.webp'); }
+  [data-theme='meadow'] .ink-inbox-empty { background-image: url('/ink/inbox-empty-meadow.webp'); }
+  [data-theme='forest'] .ink-inbox-empty { background-image: url('/ink/inbox-empty-forest.webp'); }
 
   .ink-today-empty { background-image: url('/ink/today-empty-daylight.webp'); }
-  .dark .ink-today-empty { background-image: url('/ink/today-empty-graphite.webp'); }
+  [data-theme='graphite'] .ink-today-empty { background-image: url('/ink/today-empty-graphite.webp'); }
+  [data-theme='meadow'] .ink-today-empty { background-image: url('/ink/today-empty-meadow.webp'); }
+  [data-theme='forest'] .ink-today-empty { background-image: url('/ink/today-empty-forest.webp'); }
 }

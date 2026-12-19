@@ -29,7 +29,7 @@ export const Uuid = z.uuid();
 
 // ------------------------------------------------------------------ enums --
 
-export const Theme = z.enum(['daylight', 'graphite']);
+export const Theme = z.enum(['daylight', 'graphite', 'meadow', 'forest']);
 export const TaskStatus = z.enum(['inbox', 'planned', 'done']);
 export const DayPlanState = z.enum(['planning', 'active', 'closed']);
 export const FocusSource = z.enum(['now_card', 'focus_mode']);

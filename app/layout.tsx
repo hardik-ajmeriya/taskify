@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { headers } from 'next/headers';
-import { Inter, Plus_Jakarta_Sans, Space_Grotesk } from 'next/font/google';
+import { Inter, Newsreader, Plus_Jakarta_Sans, Space_Grotesk } from 'next/font/google';
 import { MotionProvider } from '@/components/shared/motion-provider';
 import { THEME_SCRIPT } from '@/lib/theme';
 import './globals.css';
@@ -30,6 +30,15 @@ const jakarta = Plus_Jakarta_Sans({
   weight: ['400', '500', '600', '700'],
   display: 'swap',
   variable: '--font-jakarta',
+  preload: false,
+});
+
+/** Meadow and Forest only — a serif, so it is never preloaded either. */
+const newsreader = Newsreader({
+  subsets: ['latin'],
+  weight: ['500', '600'],
+  display: 'swap',
+  variable: '--font-newsreader',
   preload: false,
 });
 
@@ -63,7 +72,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${grotesk.variable} ${inter.variable} ${jakarta.variable}`}
+      className={`${grotesk.variable} ${inter.variable} ${jakarta.variable} ${newsreader.variable}`}
     >
       <head>
         {/* Blocking, before paint. Not animated, which is exactly why there is

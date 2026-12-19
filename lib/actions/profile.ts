@@ -1,6 +1,7 @@
 'use server';
 
 import { createClient } from '@/lib/supabase/server';
+import type { ThemeName } from '@/lib/theme';
 import { Profile } from '@/lib/schema';
 
 /**
@@ -21,7 +22,7 @@ export type ProfilePatch = Partial<{
   avatar_url: string | null;
   tz: string;
   locale: string;
-  theme: 'daylight' | 'graphite';
+  theme: ThemeName;
   hour12: boolean;
   break_start_min: number;
   break_length_min: number;

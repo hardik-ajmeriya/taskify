@@ -12,6 +12,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '@/lib/db/dexie';
+import type { ThemeName } from '@/lib/theme';
 import { getProfile, saveProfile, type ProfilePatch } from '@/lib/actions/profile';
 import type { Profile } from '@/lib/schema';
 
@@ -19,7 +20,7 @@ export type Prefs = {
   displayName: string | null;
   avatarUrl: string | null;
   tz: string;
-  theme: 'daylight' | 'graphite';
+  theme: ThemeName;
   hour12: boolean;
   breakStartMin: number;
   breakLengthMin: number;
