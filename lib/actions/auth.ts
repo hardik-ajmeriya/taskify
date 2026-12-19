@@ -216,20 +216,39 @@ export async function requestPasswordReset(formData: FormData): Promise<SignInRe
    * while the provider had refused to send anything, which looks like a
    * broken app rather than a quota.
    */
-  if (error !== null && isRateLimited(error)) {
-    return {
-      ok: false,
-      message: 'Too many emails just now. Wait a minute, then try again.',
-    };
+  if (error !== null) {
+    const limited = rateLimitMessage(error);
+    if (limited !== null) return { ok: false, message: limited };
   }
 
   return { ok: true, email };
 }
 
-function isRateLimited(error: { status?: number; code?: string; message: string }): boolean {
-  if (error.status === 429) return true;
-  if (error.code === 'over_email_send_rate_limit') return true;
-  return /rate limit|too many requests|security purposes/i.test(error.message);
+/**
+ * Supabase has TWO email limits and they need different advice:
+ *
+ *   per-address cooldown — "For security purposes, you can only request this
+ *       after 44 seconds". Short. Waiting genuinely fixes it.
+ *   project hourly cap — the built-in SMTP allows only a handful an hour and
+ *       is not meant for production. Waiting a minute does nothing, and
+ *       telling someone to try again shortly is just a lie with a timer on it.
+ *
+ * Returns null when the error is not a rate limit, so every other failure
+ * stays swallowed — see the enumeration note above.
+ */
+function rateLimitMessage(error: { status?: number; code?: string; message: string }): string | null {
+  const seconds = /after (\d+) seconds?/i.exec(error.message)?.[1];
+  if (seconds !== undefined) {
+    return `Another link can be sent in ${seconds} seconds.`;
+  }
+  if (
+    error.status === 429 ||
+    error.code === 'over_email_send_rate_limit' ||
+    /rate limit|too many requests/i.test(error.message)
+  ) {
+    return 'The email limit for this project has been reached. Try again in an hour, or set up SMTP in Supabase.';
+  }
+  return null;
 }
 
 /**
