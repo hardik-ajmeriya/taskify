@@ -94,6 +94,10 @@
      element whose shape is constant across the two. */
   --radius-now: 24px;
   --radius-now-action: 14px;
+  /* The review and the share card are constant across themes too: both polish
+     frames use the same radii in Daylight and Graphite. */
+  --radius-review: 16px;
+  --radius-share: 20px;
 
   --font-heading: var(--font-heading);
   --font-body: var(--font-body);

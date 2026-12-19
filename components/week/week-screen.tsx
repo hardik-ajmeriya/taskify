@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { m } from 'motion/react';
 import { db } from '@/lib/db/dexie';
@@ -70,7 +71,23 @@ export function WeekScreen() {
             Week
           </h1>
         </div>
-        <div className="flex gap-1.5">
+        <div className="flex items-center gap-1.5">
+          <Link
+            href="/review"
+            aria-label="Weekly review"
+            className="flex items-center px-3 no-underline"
+            style={{
+              minHeight: 36,
+              borderRadius: 'var(--radius-pill)',
+              border: '1px solid var(--border)',
+              background: 'var(--surface)',
+              color: 'var(--ink)',
+              fontSize: 'var(--text-meta)',
+              fontWeight: 600,
+            }}
+          >
+            Review
+          </Link>
           <Step label="Previous week" onClick={() => setWeekStart(addDays(weekStart, -7))}>
             ‹
           </Step>
