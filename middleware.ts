@@ -24,6 +24,15 @@ export async function middleware(request: NextRequest) {
     // Named hosts for OAuth avatars, rather than opening img-src to the web.
     `img-src 'self' blob: data: https://lh3.googleusercontent.com https://*.supabase.co`,
     `font-src 'self'`,
+    // EXPLICIT, and not left to fall back.
+    //
+    // worker-src falls back to child-src, then script-src, then default-src.
+    // script-src here carries 'strict-dynamic', which makes CSP ignore every
+    // host-source in it — including 'self'. So the fallback would resolve to
+    // a script-src that allows nothing by host, and /sw.js would be blocked
+    // with an error that points at script-src rather than at the worker.
+    `worker-src 'self'`,
+    `manifest-src 'self'`,
     // The dev server's HMR socket, and Supabase.
     `connect-src 'self' ${process.env.NEXT_PUBLIC_SUPABASE_URL ?? ''}${isDev ? ' ws: wss:' : ''}`,
     `frame-ancestors 'none'`,

@@ -6,6 +6,21 @@ export type ThemeName = (typeof THEMES)[number];
 /** The two that need Tailwind's `dark:` variant and a dark colour-scheme. */
 export const DARK_THEMES: readonly ThemeName[] = ['graphite', 'forest'];
 
+/**
+ * Each theme's background, for the browser/OS chrome.
+ *
+ * The manifest can only carry ONE theme_color, so an installed PWA would show
+ * a near-black status bar to someone using Daylight. These keep the meta tag
+ * in step with the theme instead. Literals, because the tag is written before
+ * the stylesheet is parsed.
+ */
+export const THEME_BG: Record<ThemeName, string> = {
+  daylight: '#ffffff',
+  graphite: '#111315',
+  meadow: '#f6f3ec',
+  forest: '#0f1512',
+};
+
 /** For the Settings chips, in the order the canvas presents the directions. */
 export const THEME_LABELS: Record<ThemeName, string> = {
   daylight: 'Daylight',
@@ -51,4 +66,7 @@ t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches?
 }
 if(D.indexOf(t)>=0){document.documentElement.classList.add('dark');}
 document.documentElement.dataset.theme=t;
+var B=${JSON.stringify(THEME_BG)},e1=document.querySelector('meta[name="theme-color"]');
+if(!e1){e1=document.createElement('meta');e1.name='theme-color';document.head.appendChild(e1);}
+e1.content=B[t];
 }catch(e){document.documentElement.classList.add('dark');document.documentElement.dataset.theme='${DEFAULT_THEME}';}})();`;

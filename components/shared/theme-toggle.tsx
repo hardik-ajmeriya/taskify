@@ -1,6 +1,13 @@
 'use client';
 
-import { THEMES, THEME_COOKIE, THEME_LABELS, isDarkTheme, type ThemeName } from '@/lib/theme';
+import {
+  THEMES,
+  THEME_BG,
+  THEME_COOKIE,
+  THEME_LABELS,
+  isDarkTheme,
+  type ThemeName,
+} from '@/lib/theme';
 
 /**
  * The theme switch. Controlled, because the theme lives on the profile and
@@ -39,6 +46,11 @@ export function ThemeToggle({
     document.documentElement.dataset.theme = next;
     document.documentElement.classList.toggle('dark', isDarkTheme(next));
     document.cookie = `${THEME_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;
+    // Keep the OS chrome in step. The manifest carries one theme_color, so
+    // without this an installed Daylight user gets a near-black status bar.
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', THEME_BG[next]);
     onChange(next);
   }
 
