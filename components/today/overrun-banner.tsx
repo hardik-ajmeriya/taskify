@@ -105,7 +105,7 @@ export function OverrunBanner({
                 })
                 .finally(() => setBusy(false));
             }}
-            className="flex-1"
+            className="hoverable flex-1"
             style={{
               minHeight: 44,
               borderRadius: 'var(--radius-pill)',
@@ -123,7 +123,7 @@ export function OverrunBanner({
         <button
           type="button"
           onClick={() => setDismissed(true)}
-          className="px-4"
+          className="hoverable px-4"
           style={{
             minHeight: 44,
             borderRadius: 'var(--radius-pill)',

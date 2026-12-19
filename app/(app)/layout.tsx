@@ -17,9 +17,18 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <ToastProvider>
       <SyncProvider>
         {session ? <DeviceClaim userId={session.id} /> : null}
-        <div className="flex min-h-dvh flex-col">
+        {/*
+          h-dvh, not min-h-dvh. With a minimum the shell grows past the
+          viewport on a long screen — the Week ribbon is 9 hours at 72px — and
+          the whole document scrolls, taking the tab bar with it. A fixed
+          height with the scroll INSIDE main keeps the bar where a tab bar
+          belongs, and keeps the safe-area padding doing its job on iOS.
+        */}
+        <div className="flex h-dvh flex-col overflow-hidden">
           <OfflineBanner />
-          <main className="flex min-h-0 flex-1 flex-col">{children}</main>
+          <main className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
+            {children}
+          </main>
           <TabBar />
         </div>
       </SyncProvider>

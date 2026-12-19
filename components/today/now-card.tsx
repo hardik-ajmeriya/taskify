@@ -118,7 +118,7 @@ export function NowCard({ task, hour12 }: { task: LocalTask; hour12: boolean }) 
           onClick={() => {
             void completeTask(task).then(() => toast(`${task.title}, done.`));
           }}
-          className="flex flex-1 items-center justify-center gap-2"
+          className="hoverable flex flex-1 items-center justify-center gap-2"
           style={{
             minHeight: 48,
             borderRadius: 'var(--radius-now-action)',
@@ -147,7 +147,7 @@ export function NowCard({ task, hour12 }: { task: LocalTask; hour12: boolean }) 
         <Link
           href={`/focus/${task.id}`}
           aria-label={`Focus on ${task.title}`}
-          className="flex items-center justify-center px-5 no-underline"
+          className="hoverable hoverable-on-accent flex items-center justify-center px-5 no-underline"
           style={{
             minHeight: 48,
             borderRadius: 'var(--radius-now-action)',

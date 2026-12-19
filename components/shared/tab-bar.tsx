@@ -41,11 +41,12 @@ export function TabBar() {
             key={href}
             href={href}
             aria-current={active ? 'page' : undefined}
-            className="relative flex min-h-12 flex-1 flex-col items-center justify-center gap-1 no-underline"
+            className="hoverable flex min-h-12 flex-1 flex-col items-center justify-center gap-1 no-underline"
             style={{
               color: active ? 'var(--accent)' : 'var(--muted)',
               fontSize: 'var(--text-tab)',
               fontWeight: active ? 600 : 500,
+              borderRadius: 'var(--radius-control)',
             }}
           >
             <Icon />
@@ -55,6 +56,7 @@ export function TabBar() {
                 aria-label={`${inboxCount} tasks in Inbox`}
                 className="absolute flex items-center justify-center rounded-full"
                 style={{
+                  zIndex: 1,
                   top: 4,
                   left: '56%',
                   minWidth: 16,

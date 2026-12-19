@@ -63,7 +63,7 @@ export function ReviewScreen() {
           type="button"
           aria-label="Close"
           onClick={() => router.back()}
-          className="flex items-center justify-center"
+          className="hoverable flex items-center justify-center"
           style={{
             width: 44,
             height: 44,
@@ -149,7 +149,7 @@ export function ReviewScreen() {
         <button
           type="button"
           onClick={() => setSharing(true)}
-          className="flex flex-1 items-center justify-center gap-2"
+          className="hoverable flex flex-1 items-center justify-center gap-2"
           style={{
             minHeight: 52,
             borderRadius: 'var(--radius-now-action)',
@@ -169,7 +169,7 @@ export function ReviewScreen() {
         <button
           type="button"
           onClick={() => router.push('/plan')}
-          className="flex items-center justify-center gap-2"
+          className="hoverable hoverable-on-accent flex items-center justify-center gap-2"
           style={{
             flex: 2,
             minHeight: 52,

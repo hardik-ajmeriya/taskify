@@ -58,7 +58,7 @@ export function ThemeToggle({
             role="radio"
             aria-checked={active}
             onClick={() => choose(name)}
-            className="flex items-center gap-2.5 px-3"
+            className="hoverable flex items-center gap-2.5 px-3"
             style={{
               minHeight: 48,
               borderRadius: 'var(--radius-control)',

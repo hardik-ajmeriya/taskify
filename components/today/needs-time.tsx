@@ -72,7 +72,7 @@ export function NeedsTime({
             <button
               type="button"
               onClick={() => onOpen(task.id)}
-              className="flex min-w-0 flex-1 items-center gap-3 text-left"
+              className="hoverable flex min-w-0 flex-1 items-center gap-3 text-left"
               style={{ fontSize: 'var(--text-block)', minHeight: 36 }}
             >
               <span className="truncate">{task.title}</span>
@@ -95,6 +95,7 @@ export function NeedsTime({
                     .then(() => toast(`${task.title} at ${formatMinutes(startMin, hour12)}.`))
                     .finally(() => setPlacing(null));
                 }}
+                className="hoverable"
                 style={{
                   minHeight: 32,
                   padding: '0 12px',
