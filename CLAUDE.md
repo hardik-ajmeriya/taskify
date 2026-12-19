@@ -84,6 +84,10 @@ npm test                 # vitest run — 129 passing, measured 2026-12-19
 npm run typecheck        # tsc --noEmit  ← the one that matters
 npm run db:push          # apply migrations
 npm run db:types         # regenerate lib/db/database.types.ts
+npm run fonts            # download the four woff2 into app/fonts (one-off)
+npm run build:prod       # build into .next-prod, safe beside a running dev
+npm run start:prod       # serve .next-prod on 3001
+npm run seed:demo -- you@example.com [--clear]
 npm run check:env        # prints env var SHAPE only, never values
 npm run verify:stage1    # 30 assertions: schema, RLS, auth round trip
 npm run verify:stage3    # sync endpoint end to end
@@ -275,6 +279,9 @@ found in storage" is exactly that.
 
 | Symptom | Cause | Rule it taught |
 |---|---|---|
+| Build fails: `next/font` → `Cannot read properties of null (reading '1')` | A Google Fonts fetch failed; the font it blamed changed between runs | Fonts are self-hosted in `app/fonts`. The build must not need the network |
+| A chunk that exists 404s as `text/plain` | `next dev` and `next start` both read and write `.next` | Production builds into `.next-prod` via `scripts/prod.mjs` |
+| Dev broken after a production run | A registered service worker kept serving its precache | `DevSwGuard` unregisters it in development |
 | Blank middle on Today | `loading` gated on a network round trip | Screens read Dexie, never the network |
 | The + button did nothing | CSP nonce minted but never applied, and set on the response instead of the request — React never hydrated | Next reads CSP off the **request** headers |
 | `permission denied for table sync_log` | `authenticated` had SELECT but not INSERT | Use the `log_sync_mutation` SECURITY DEFINER function |

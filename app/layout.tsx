@@ -1,54 +1,54 @@
 import type { Metadata, Viewport } from 'next';
 import { headers } from 'next/headers';
-import { Inter, Newsreader, Plus_Jakarta_Sans, Space_Grotesk } from 'next/font/google';
+import localFont from 'next/font/local';
 import { MotionProvider } from '@/components/shared/motion-provider';
 import { THEME_SCRIPT } from '@/lib/theme';
 import { DevSwGuard } from '@/components/shared/dev-sw-guard';
 import './globals.css';
 
-/*
- * Three families across two themes. Graphite is the default, so its two load
- * eagerly and Plus Jakarta Sans does not — a user who never switches theme
- * never downloads it. Switching costs one lazy fetch, which is the trade we
- * chose over preloading all three.
+/**
+ * The four fonts, self-hosted.
+ *
+ * They were loaded from Google until a production build started failing with
+ * "Cannot read properties of null (reading '1')" out of next/font's loader —
+ * its regex against a response that was not the stylesheet it expected. The
+ * font it blamed CHANGED between runs, which is a flaky fetch rather than a
+ * bad config, and a build that needs fonts.googleapis.com to answer is a
+ * build that fails on a bad connection or in a cold CI runner.
+ *
+ * Self-hosting also matches the CSP, which already says `font-src 'self'`,
+ * and drops a third-party connection from every page load.
+ *
+ * One VARIABLE file per family, so a weight range costs nothing extra.
+ * Run `npm run fonts` to fetch them; they are committed.
  */
-const grotesk = Space_Grotesk({
-  subsets: ['latin'],
-  weight: ['500', '600'],
+const grotesk = localFont({
+  src: './fonts/SpaceGrotesk.woff2',
+  weight: '300 700',
   display: 'swap',
   variable: '--font-grotesk',
 });
 
-const inter = Inter({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
+const inter = localFont({
+  src: './fonts/Inter.woff2',
+  weight: '100 900',
   display: 'swap',
   variable: '--font-inter',
 });
 
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
+/** Daylight only, so it is not preloaded. */
+const jakarta = localFont({
+  src: './fonts/PlusJakartaSans.woff2',
+  weight: '200 800',
   display: 'swap',
   variable: '--font-jakarta',
   preload: false,
 });
 
-/**
- * Meadow and Forest only — a serif, so it is never preloaded either.
- *
- * Loaded as a VARIABLE font with no `weight`. Newsreader carries an optical
- * size axis as well as weight, and asking next/font for static instances of
- * a font shaped like that fails while parsing the stylesheet, with
- * "Cannot read properties of null (reading '1')" out of the Google loader —
- * an error that names neither the font nor the cause.
- *
- * `axes: ['opsz']` keeps the optical sizing the design relies on; the
- * variable range covers 500 and 600 without asking for them by name.
- */
-const newsreader = Newsreader({
-  subsets: ['latin'],
-  axes: ['opsz'],
+/** Meadow and Forest only. Carries an optical-size axis as well as weight. */
+const newsreader = localFont({
+  src: './fonts/Newsreader.woff2',
+  weight: '200 800',
   display: 'swap',
   variable: '--font-newsreader',
   preload: false,

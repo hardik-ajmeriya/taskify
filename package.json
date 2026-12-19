@@ -19,7 +19,8 @@
     "start": "next start",
     "seed:demo": "tsx scripts/seed-demo.ts",
     "build:prod": "node scripts/prod.mjs build",
-    "start:prod": "node scripts/prod.mjs start"
+    "start:prod": "node scripts/prod.mjs start",
+    "fonts": "node scripts/fetch-fonts.mjs"
   },
   "dependencies": {
     "@serwist/next": "^9.6.0",
