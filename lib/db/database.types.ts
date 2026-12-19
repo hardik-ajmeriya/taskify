@@ -223,12 +223,17 @@ export type Database = {
       }
       profiles: {
         Row: {
+          avatar_url: string | null
+          break_length_min: number
+          break_start_min: number
           created_at: string
           default_length_min: number
           deleted_at: string | null
+          display_name: string | null
           hour12: boolean
           id: string
           locale: string
+          onboarded_at: string | null
           plan_at_min: number
           shutdown_at_min: number
           theme: Database["public"]["Enums"]["theme_name"]
@@ -239,12 +244,17 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          avatar_url?: string | null
+          break_length_min?: number
+          break_start_min?: number
           created_at?: string
           default_length_min?: number
           deleted_at?: string | null
+          display_name?: string | null
           hour12?: boolean
           id: string
           locale?: string
+          onboarded_at?: string | null
           plan_at_min?: number
           shutdown_at_min?: number
           theme?: Database["public"]["Enums"]["theme_name"]
@@ -254,12 +264,17 @@ export type Database = {
           work_start_min?: number
         }
         Update: {
+          avatar_url?: string | null
+          break_length_min?: number
+          break_start_min?: number
           created_at?: string
           default_length_min?: number
           deleted_at?: string | null
+          display_name?: string | null
           hour12?: boolean
           id?: string
           locale?: string
+          onboarded_at?: string | null
           plan_at_min?: number
           shutdown_at_min?: number
           theme?: Database["public"]["Enums"]["theme_name"]
@@ -552,6 +567,16 @@ export type Database = {
     }
     Functions: {
       current_sync_rev: { Args: Record<PropertyKey, never>; Returns: number }
+      log_sync_mutation: {
+        Args: {
+          p_client_rev: number
+          p_entity: string
+          p_entity_id: string
+          p_mutation_id: string
+          p_op: Database["public"]["Enums"]["sync_op"]
+        }
+        Returns: number
+      }
     }
     Enums: {
       calendar_provider: "google" | "outlook"
@@ -560,7 +585,7 @@ export type Database = {
       notify_kind: "plan" | "shutdown" | "review"
       sync_op: "upsert" | "delete"
       task_status: "inbox" | "planned" | "done"
-      theme_name: "paper" | "graphite" | "daylight"
+      theme_name: "daylight" | "graphite"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -694,7 +719,7 @@ export const Constants = {
       notify_kind: ["plan", "shutdown", "review"],
       sync_op: ["upsert", "delete"],
       task_status: ["inbox", "planned", "done"],
-      theme_name: ["paper", "graphite", "daylight"],
+      theme_name: ["daylight", "graphite"],
     },
   },
 } as const

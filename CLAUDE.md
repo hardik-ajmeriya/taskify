@@ -80,7 +80,7 @@ Decisions. It can be removed.
 ```bash
 npm run dev              # next dev
 npm run build            # next build
-npm test                 # vitest run — expect 126 tests
+npm test                 # vitest run — 129 passing, measured 2026-12-19
 npm run typecheck        # tsc --noEmit  ← the one that matters
 npm run db:push          # apply migrations
 npm run db:types         # regenerate lib/db/database.types.ts
@@ -177,7 +177,7 @@ lib/
   schedule/index.ts
   actions/ today.ts auth.ts profile.ts plan.ts
 supabase/migrations/   10 migrations
-tests/     unit/ integration/     121 tests
+tests/     unit/ integration/     129 tests
 scripts/   verify-stage1 check-env verify-stage3 diagnose-admin build-illustrations.py
 ```
 
