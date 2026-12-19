@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { m } from 'motion/react';
-import { db } from '@/lib/db/dexie';
+import { db, type LocalTask } from '@/lib/db/dexie';
 import { getToday } from '@/lib/actions/today';
 import { useNowMinutes } from '@/hooks/use-now';
 import { usePrefs } from '@/hooks/use-profile';
@@ -13,6 +13,9 @@ import { formatDuration, formatMinutes, toDayKey } from '@/lib/time';
 import { DayStrip } from '@/components/today/day-strip';
 import { NowCard } from '@/components/today/now-card';
 import { QuickAdd } from '@/components/today/quick-add';
+import { PullToAdd } from '@/components/today/pull-to-add';
+import { RescheduleMenu } from '@/components/today/reschedule-menu';
+import { useLongPress } from '@/hooks/use-long-press';
 import { EmptyDay } from '@/components/today/empty-day';
 import { TaskSheet } from '@/components/shared/task-sheet';
 import { riseIn } from '@/lib/motion/presets';
@@ -33,6 +36,8 @@ export function TodayScreen({ day }: { day: string }) {
   const hour12 = prefs.hour12;
   const [seedError, setSeedError] = useState<'auth' | 'network' | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
+  const [pressedId, setPressedId] = useState<string | null>(null);
+  const quickAddRef = useRef<HTMLInputElement | null>(null);
   const nowMin = useNowMinutes();
 
   useEffect(() => {
@@ -321,7 +326,12 @@ export function TodayScreen({ day }: { day: string }) {
             onOpen={setOpenId}
           />
 
-          <div className="min-h-0 flex-1 overflow-y-auto">
+          <PullToAdd
+            onTrigger={() => {
+              quickAddRef.current?.focus();
+              quickAddRef.current?.scrollIntoView({ block: 'nearest' });
+            }}
+          >
             {upNext.length > 0 ? (
               <m.section
                 variants={riseIn}
@@ -349,42 +359,21 @@ export function TodayScreen({ day }: { day: string }) {
                 <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
                   {upNext.map((task) => (
                     <li key={task.id} className="list-none">
-                      <button
-                        type="button"
-                        onClick={() => setOpenId(task.id)}
-                        className="hoverable flex w-full items-center justify-between gap-3.5 text-left"
-                        style={{
-                          fontSize: 'var(--text-body)',
-                          minHeight: 56,
-                          borderBottom: '1px solid var(--border)',
-                        }}
-                      >
-                      <span className="flex min-w-0 items-center gap-3">
-                        <span
-                          style={{
-                            width: 40,
-                            flex: 'none',
-                            color: 'var(--muted)',
-                            fontSize: 'var(--text-meta)',
-                            fontVariantNumeric: 'tabular-nums',
-                          }}
-                        >
-                          {formatMinutes(task.start_min!, hour12)}
-                        </span>
-                        <span className="truncate">{task.title}</span>
-                      </span>
-                      <span style={{ color: 'var(--muted)', fontSize: 'var(--text-small)' }}>
-                        {formatDuration(task.length_min)}
-                      </span>
-                      </button>
+                      <UpNextRow
+                        task={task}
+                        hour12={hour12}
+                        onOpen={() => setOpenId(task.id)}
+                        onLongPress={() => setPressedId(task.id)}
+                      />
                     </li>
                   ))}
                 </ul>
               </m.section>
             ) : null}
-          </div>
+          </PullToAdd>
         </>
       )}
+
 
       {offerShutdown ? (
         <m.div variants={riseIn} initial="hidden" animate="shown" className="mx-5 mb-2">
@@ -407,7 +396,7 @@ export function TodayScreen({ day }: { day: string }) {
         </m.div>
       ) : null}
 
-      <QuickAdd hour12={hour12} defaultLengthMin={prefs.defaultLengthMin} />
+      <QuickAdd hour12={hour12} defaultLengthMin={prefs.defaultLengthMin} inputRef={quickAddRef} />
 
       <TaskSheet taskId={openId} onClose={() => setOpenId(null)} />
     </div>
@@ -446,3 +435,60 @@ function longDate(dayKey: string): string {
 }
 
 export { toDayKey };
+
+/**
+ * An Up next row.
+ *
+ * Tap opens the sheet; press and hold opens the reschedule menu. The click
+ * has to be suppressed after a long press, or letting go fires both and the
+ * sheet opens behind the menu.
+ */
+function UpNextRow({
+  task,
+  hour12,
+  onOpen,
+  onLongPress,
+}: {
+  task: LocalTask;
+  hour12: boolean;
+  onOpen: () => void;
+  onLongPress: () => void;
+}) {
+  const press = useLongPress(onLongPress);
+
+  return (
+    <button
+      type="button"
+      {...press.handlers}
+      onClick={() => {
+        if (press.didLongPress()) return;
+        onOpen();
+      }}
+      className="hoverable flex w-full items-center justify-between gap-3.5 text-left"
+      style={{
+        fontSize: 'var(--text-body)',
+        minHeight: 56,
+        borderBottom: '1px solid var(--border)',
+        touchAction: 'pan-y',
+      }}
+    >
+      <span className="flex min-w-0 items-center gap-3.5">
+        <span
+          style={{
+            width: 40,
+            flex: 'none',
+            color: 'var(--muted)',
+            fontSize: 'var(--text-meta)',
+            fontVariantNumeric: 'tabular-nums',
+          }}
+        >
+          {formatMinutes(task.start_min!, hour12)}
+        </span>
+        <span className="truncate">{task.title}</span>
+      </span>
+      <span style={{ color: 'var(--muted)', fontSize: 'var(--text-small)' }}>
+        {formatDuration(task.length_min)}
+      </span>
+    </button>
+  );
+}

@@ -18,9 +18,12 @@ import { formatDuration, formatMinutes } from '@/lib/time';
 export function QuickAdd({
   hour12 = true,
   defaultLengthMin = 30,
+  inputRef,
 }: {
   hour12?: boolean;
   defaultLengthMin?: number;
+  /** So pull-to-add can put the caret here without duplicating the field. */
+  inputRef?: React.RefObject<HTMLInputElement | null>;
 }) {
   const [text, setText] = useState('');
   // A write that lands on another day, or in the Inbox, leaves no trace on
@@ -133,6 +136,7 @@ export function QuickAdd({
         </label>
         <input
           id="quick-add"
+          ref={inputRef}
           value={text}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => {

@@ -17,6 +17,15 @@ const withSerwist = withSerwistInit({
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  /**
+   * `next dev` and `next start` both read AND write this directory. Run one
+   * on 3000 and the other on 3001 from the same folder and they clobber each
+   * other's build manifest: a chunk that exists on disk 404s with
+   * `text/plain`, which looks exactly like a broken bundle.
+   *
+   * The production scripts set NEXT_DIST_DIR so the two never share it.
+   */
+  distDir: process.env.NEXT_DIST_DIR ?? '.next',
   // Every write goes through /api/sync, so no Server Action needs a larger body.
   experimental: { serverActions: { bodySizeLimit: '1mb' } },
   async headers() {
