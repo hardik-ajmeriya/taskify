@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": []
+  },
+  "include": [
+    "lib/schema/**/*.ts",
+    "lib/db/**/*.ts",
+    "lib/parse/**/*.ts",
+    "lib/time/**/*.ts",
+    "lib/sync/**/*.ts"
+  ]
+}

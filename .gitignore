@@ -1,0 +1,25 @@
+# dependencies
+node_modules
+
+# next
+.next
+out
+
+# environment — NEVER commit these
+.env
+.env.local
+.env*.local
+
+# vercel
+.vercel
+
+# typescript incremental build caches
+*.tsbuildinfo
+
+# supabase cli
+supabase/.temp
+
+# os / editor
+.DS_Store
+Thumbs.db
+*.log

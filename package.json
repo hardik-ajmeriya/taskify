@@ -1,0 +1,47 @@
+{
+  "name": "taskify",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "db:push": "supabase db push",
+    "db:reset": "supabase db reset --linked",
+    "db:types": "supabase gen types typescript --linked --schema public > lib/db/database.types.ts",
+    "verify:stage1": "tsx scripts/verify-stage1.ts",
+    "check:env": "tsx scripts/check-env.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "typecheck:lib": "tsc --noEmit -p tsconfig.check.json",
+    "verify:stage3": "tsx scripts/verify-stage3.ts",
+    "diagnose:admin": "tsx scripts/diagnose-admin.ts",
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "@supabase/ssr": "^0.7.0",
+    "@supabase/supabase-js": "^2.58.0",
+    "@tailwindcss/postcss": "^4.3.5",
+    "chrono-node": "^2.10.3",
+    "dexie": "^4.4.7",
+    "dexie-react-hooks": "^4.4.0",
+    "motion": "^15.0.3",
+    "next": "^15.5.31",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "dotenv": "^17.2.1",
+    "esbuild": "^0.25.12",
+    "fake-indexeddb": "^6.2.9",
+    "supabase": "^2.40.7",
+    "tsx": "^4.20.3",
+    "typescript": "^5.9.2",
+    "vitest": "^3.2.7"
+  }
+}

@@ -1,0 +1,14 @@
+project_id = "taskify"
+
+[db]
+major_version = 17
+
+[auth]
+enable_signup = true
+# No passwords exist in the product. Magic link + Google only.
+# The password provider stays ON only so scripts/verify-stage1.ts can mint a
+# session without a mail round trip. Turn it off before stage 7 ships.
+[auth.email]
+enable_signup = true
+double_confirm_changes = true
+enable_confirmations = true

@@ -1,0 +1,225 @@
+@import 'tailwindcss';
+
+/*
+ * Taskify tokens. Every value traces to a frame in the design canvas; see
+ * DESIGN-TOKENS.md for the frame each one came from. Nothing here is invented.
+ *
+ * Two themes, not three: Daylight and Graphite each have 22 frames, Paper
+ * Planner has one. Graphite is the dark one.
+ *
+ * COLOUR IS NOT THE ONLY THING THAT SWITCHES. Radius and font family change
+ * with the theme too — Daylight is soft and 18px, Graphite is sharp and 10px.
+ * That is why the raw values live on :root and .dark, and @theme only aliases
+ * them: `@theme inline` emits var(--bg) into the utility instead of baking the
+ * literal, which is what lets .dark override it at runtime.
+ */
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ----------------------------------------------- Daylight (the light one) */
+:root {
+  --bg: #ffffff;
+  --surface: #f3f5f8;
+  --sunken: #f3f5f8;
+  --ink: #0f172a;
+  --muted: #5b6474;
+  --border: #e4e8ee;
+  --accent: #2357d9;
+  --accent-tint: #e3ebfc;
+  --on-accent: #ffffff;
+  --on-tint: #173d9e;
+
+  --radius-card: 18px;
+  --radius-block: 12px;
+  --radius-control: 12px;
+
+  /* A neutral for calendar blocks on the day strip. Not surface and not
+     border: an immovable meeting has to read as solid, not as chrome. */
+  --busy: #c3cad6;
+
+  --font-heading: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --weight-heading: 700;
+
+  color-scheme: light;
+}
+
+/* ---------------------------------------------- Graphite (the dark one) -- */
+.dark {
+  --bg: #111315;
+  --surface: #1b1e22;
+  --sunken: #17191c;
+  --ink: #ecedee;
+  --muted: #9ba1a8;
+  --border: #2a2e33;
+  --accent: #f2a93b;
+  --accent-tint: #3a2e1a;
+  --on-accent: #111315;
+  --on-tint: #f7c77a;
+
+  --radius-card: 10px;
+  --radius-block: 4px;
+  --radius-control: 8px;
+
+  --busy: #4a4f56;
+
+  --font-heading: var(--font-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  /* Space Grotesk is heavier by eye at the same weight, so Graphite's
+     headings sit at 600 where Daylight's sit at 700. Straight off the frames. */
+  --weight-heading: 600;
+
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-tint: var(--accent-tint);
+  --color-on-accent: var(--on-accent);
+  --color-on-tint: var(--on-tint);
+  --color-busy: var(--busy);
+
+  --radius-card: var(--radius-card);
+  --radius-block: var(--radius-block);
+  --radius-control: var(--radius-control);
+  --radius-pill: 999px;
+  /* The NOW card is 24px in BOTH themes — it deliberately does not follow
+     --radius-card, which is 18 in Daylight and 10 in Graphite. It is the one
+     element whose shape is constant across the two. */
+  --radius-now: 24px;
+  --radius-now-action: 14px;
+
+  --font-heading: var(--font-heading);
+  --font-body: var(--font-body);
+
+  /* Type scale, identical in both themes. */
+  --text-badge: 10px;
+  --text-tab: 11px;
+  --text-small: 12px;
+  --text-meta: 13px;
+  --text-block: 14px;
+  --text-body: 15px;
+  --text-title: 36px;
+}
+
+@theme {
+  /* The day ribbon. 72px per hour is the measurement every frame agrees on,
+   * so a minute is 1.2px and a block's position is plain arithmetic — no
+   * layout reads, which is what keeps the now-line transform-only. */
+  --spacing-hour: 72px;
+}
+
+@layer base {
+  :root {
+    /* Derived, so the ribbon maths lives in one place. */
+    --ribbon-hour: 72px;
+    --ribbon-minute: 1.2px;
+    /* Visual gutter between consecutive blocks, in every frame. */
+    --block-gutter: 4px;
+    /* Hour label column, the gap after it, and where blocks start. */
+    --ribbon-label-w: 44px;
+    --ribbon-label-gap: 12px;
+    --ribbon-block-left: 56px;
+    --ribbon-nowline-left: 48px;
+  }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+    margin: 0;
+    /* A planner is a single-day column; the page itself never scrolls
+     * horizontally and the tab bar is fixed to the bottom. */
+    overscroll-behavior-y: none;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
+    font-weight: var(--weight-heading);
+  }
+
+  /* 44px is the minimum touch target, from every button in the canvas. */
+  button,
+  a[role='button'] {
+    min-height: 44px;
+  }
+
+  /* The brief's rule: visual feedback only, and it is also the only portable
+   * one, so there is no platform branch to maintain. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@utility ribbon-grid {
+  /* A block's top and height are computed from start_min and length_min in
+   * the component; this just establishes the containing block. */
+  position: relative;
+}
+
+/*
+ * The ink illustrations.
+ *
+ * Two copies of each exist, recoloured at build time by
+ * scripts/build-illustrations.py: ink -> --ink, the artwork's green -> --accent.
+ *
+ * They are background-images rather than <img> on purpose. A browser fetches
+ * only the background-image whose rule actually applies, so a Daylight user
+ * never downloads the Graphite copy — which a <picture> cannot do here,
+ * because the theme is a class, not a media query. It also means no CSS
+ * filter anywhere in the app, so there is nothing for someone to animate by
+ * accident later.
+ */
+@layer components {
+  .ink {
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+  }
+
+  .ink-capture { background-image: url('/ink/capture-daylight.webp'); }
+  .dark .ink-capture { background-image: url('/ink/capture-graphite.webp'); }
+
+  .ink-plan { background-image: url('/ink/plan-daylight.webp'); }
+  .dark .ink-plan { background-image: url('/ink/plan-graphite.webp'); }
+
+  .ink-shutdown { background-image: url('/ink/shutdown-daylight.webp'); }
+  .dark .ink-shutdown { background-image: url('/ink/shutdown-graphite.webp'); }
+
+  .ink-calendar { background-image: url('/ink/calendar-daylight.webp'); }
+  .dark .ink-calendar { background-image: url('/ink/calendar-graphite.webp'); }
+
+  .ink-reminders { background-image: url('/ink/reminders-daylight.webp'); }
+  .dark .ink-reminders { background-image: url('/ink/reminders-graphite.webp'); }
+
+  .ink-offline { background-image: url('/ink/offline-daylight.webp'); }
+  .dark .ink-offline { background-image: url('/ink/offline-graphite.webp'); }
+
+  .ink-welcome { background-image: url('/ink/welcome-daylight.webp'); }
+  .dark .ink-welcome { background-image: url('/ink/welcome-graphite.webp'); }
+
+  .ink-inbox-empty { background-image: url('/ink/inbox-empty-daylight.webp'); }
+  .dark .ink-inbox-empty { background-image: url('/ink/inbox-empty-graphite.webp'); }
+
+  .ink-today-empty { background-image: url('/ink/today-empty-daylight.webp'); }
+  .dark .ink-today-empty { background-image: url('/ink/today-empty-graphite.webp'); }
+}
