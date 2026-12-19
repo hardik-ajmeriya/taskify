@@ -17,8 +17,8 @@ import { EmptyDay } from '@/components/today/empty-day';
 import { TaskSheet } from '@/components/shared/task-sheet';
 import { riseIn } from '@/lib/motion/presets';
 import { breakToBusy, detectOverrun, eventToBusy, type Busy } from '@/lib/schedule';
-import { OverrunBanner } from '@/components/today/overrun-banner';
-import { NeedsTime } from '@/components/today/needs-time';
+import { OverrunToast } from '@/components/today/overrun-toast';
+import { SuggestionCard } from '@/components/today/suggestion-card';
 
 /**
  * Today. The screen that must be fast, so it carries no Focus timer and no
@@ -277,17 +277,6 @@ export function TodayScreen({ day }: { day: string }) {
             breakMin={lunchBusy}
           />
 
-          {overrun !== null && overrunTask !== null ? (
-            <OverrunBanner
-              overMin={overrun.overMin}
-              fromStartMin={overrunTask.start_min ?? windowFrom}
-              tasks={list}
-              events={busyEvents}
-              workStartMin={windowFrom}
-              workEndMin={windowTo}
-            />
-          ) : null}
-
           {nowTask ? (
             <NowCard task={nowTask} hour12={hour12} />
           ) : (
@@ -321,18 +310,18 @@ export function TodayScreen({ day }: { day: string }) {
             </div>
           )}
 
-          <div className="min-h-0 flex-1 overflow-y-auto">
-            <NeedsTime
-              tasks={needsTime}
-              scheduled={scheduled}
-              events={busyEvents}
-              workStartMin={windowFrom}
-              workEndMin={windowTo}
-              nowMin={nowMin}
-              hour12={hour12}
-              onOpen={setOpenId}
-            />
+          <SuggestionCard
+            tasks={needsTime}
+            scheduled={scheduled}
+            events={busyEvents}
+            workStartMin={windowFrom}
+            workEndMin={windowTo}
+            nowMin={nowMin}
+            hour12={hour12}
+            onOpen={setOpenId}
+          />
 
+          <div className="min-h-0 flex-1 overflow-y-auto">
             {upNext.length > 0 ? (
               <m.section
                 variants={riseIn}
@@ -340,24 +329,46 @@ export function TodayScreen({ day }: { day: string }) {
                 animate="shown"
                 className="mx-5 mb-4 mt-6"
               >
-                <h2
-                  className="m-0 mb-2"
-                  style={{ fontSize: 'var(--text-meta)', color: 'var(--muted)', fontWeight: 600 }}
-                >
-                  Up next · {upNext.length} {upNext.length === 1 ? 'task' : 'tasks'} ·{' '}
-                  {formatDuration(upNext.reduce((s, t) => s + t.length_min, 0))}
-                </h2>
+                <div className="mb-1.5 flex items-baseline justify-between">
+                  <h2
+                    className="m-0"
+                    style={{
+                      fontFamily: 'var(--font-heading)',
+                      fontWeight: 'var(--weight-heading)',
+                      letterSpacing: '-0.01em',
+                      fontSize: 19,
+                    }}
+                  >
+                    Up next
+                  </h2>
+                  <span style={{ fontSize: 'var(--text-meta)', color: 'var(--muted)' }}>
+                    {upNext.length} {upNext.length === 1 ? 'task' : 'tasks'} ·{' '}
+                    {formatDuration(upNext.reduce((s, t) => s + t.length_min, 0))}
+                  </span>
+                </div>
                 <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
                   {upNext.map((task) => (
                     <li key={task.id} className="list-none">
                       <button
                         type="button"
                         onClick={() => setOpenId(task.id)}
-                        className="flex w-full items-center justify-between gap-3 text-left"
-                        style={{ fontSize: 'var(--text-block)', minHeight: 36 }}
+                        className="hoverable flex w-full items-center justify-between gap-3.5 text-left"
+                        style={{
+                          fontSize: 'var(--text-body)',
+                          minHeight: 56,
+                          borderBottom: '1px solid var(--border)',
+                        }}
                       >
                       <span className="flex min-w-0 items-center gap-3">
-                        <span style={{ color: 'var(--muted)', fontVariantNumeric: 'tabular-nums' }}>
+                        <span
+                          style={{
+                            width: 40,
+                            flex: 'none',
+                            color: 'var(--muted)',
+                            fontSize: 'var(--text-meta)',
+                            fontVariantNumeric: 'tabular-nums',
+                          }}
+                        >
                           {formatMinutes(task.start_min!, hour12)}
                         </span>
                         <span className="truncate">{task.title}</span>

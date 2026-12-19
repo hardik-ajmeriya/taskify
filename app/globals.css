@@ -48,6 +48,9 @@
   --font-body: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --weight-heading: 700;
 
+  --shadow-raised: 0 8px 24px rgba(15, 23, 42, 0.08);
+  --shadow-toast: 0 12px 32px rgba(15, 23, 42, 0.28);
+
   color-scheme: light;
 }
 
@@ -69,6 +72,9 @@
   --radius-control: 8px;
 
   --busy: #4a4f56;
+
+  --shadow-raised: 0 8px 24px rgba(0, 0, 0, 0.24);
+  --shadow-toast: 0 12px 32px rgba(0, 0, 0, 0.7);
 
   --font-heading: var(--font-grotesk), ui-sans-serif, system-ui, sans-serif;
   --font-body: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
@@ -103,6 +109,9 @@
      solid fill, so the neutral is only a shade off the paper. */
   --busy: #d6cfc0;
 
+  --shadow-raised: 0 8px 24px rgba(31, 29, 26, 0.10);
+  --shadow-toast: 0 12px 32px rgba(31, 29, 26, 0.30);
+
   --font-heading: var(--font-newsreader), ui-serif, Georgia, serif;
   --font-body: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   /* Newsreader at 500 is the frame's heading weight — a serif at 700 on warm
@@ -134,6 +143,9 @@
   --radius-control: 14px;
 
   --busy: #3c4a42;
+
+  --shadow-raised: 0 8px 24px rgba(0, 0, 0, 0.3);
+  --shadow-toast: 0 12px 32px rgba(0, 0, 0, 0.7);
 
   --font-heading: var(--font-newsreader), ui-serif, Georgia, serif;
   --font-body: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
@@ -168,6 +180,11 @@
      frames use the same radii in Daylight and Graphite. */
   --radius-review: 16px;
   --radius-share: 20px;
+  /* The suggestion card and the overrun toast, both fixed across themes. */
+  --radius-suggestion: 18px;
+  --radius-suggestion-action: 12px;
+  --radius-toast: 16px;
+  --radius-toast-action: 10px;
 
   --font-heading: var(--font-heading);
   --font-body: var(--font-body);
