@@ -3,6 +3,7 @@
 import { redirect } from 'next/navigation';
 import { headers } from 'next/headers';
 import { createClient } from '@/lib/supabase/server';
+import { siteUrl } from '@/lib/site-url';
 
 /**
  * Four doors: password, Google, magic link, and recovery.
@@ -63,7 +64,7 @@ export async function sendMagicLink(formData: FormData): Promise<SignInResult> {
   }
 
   const supabase = await createClient();
-  const origin = (await headers()).get('origin') ?? '';
+  const origin = siteUrl((await headers()).get('origin'));
 
   const { error } = await supabase.auth.signInWithOtp({
     email,
@@ -87,7 +88,7 @@ export async function sendMagicLink(formData: FormData): Promise<SignInResult> {
  */
 export async function signInWithGoogle(): Promise<void> {
   const supabase = await createClient();
-  const origin = (await headers()).get('origin') ?? '';
+  const origin = siteUrl((await headers()).get('origin'));
 
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: 'google',
@@ -163,7 +164,7 @@ export async function signUpWithPassword(formData: FormData): Promise<SignUpResu
   if (!parsed.ok) return parsed;
 
   const supabase = await createClient();
-  const origin = (await headers()).get('origin') ?? '';
+  const origin = siteUrl((await headers()).get('origin'));
 
   const { data, error } = await supabase.auth.signUp({
     email: parsed.email,
@@ -197,7 +198,7 @@ export async function requestPasswordReset(formData: FormData): Promise<SignInRe
   }
 
   const supabase = await createClient();
-  const origin = (await headers()).get('origin') ?? '';
+  const origin = siteUrl((await headers()).get('origin'));
 
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
     redirectTo: `${origin}/api/auth/callback?next=/reset`,

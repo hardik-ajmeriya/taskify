@@ -27,13 +27,13 @@
     "@supabase/ssr": "^0.7.0",
     "@supabase/supabase-js": "^2.58.0",
     "@tailwindcss/postcss": "^4.3.5",
-    "chrono-node": "^2.10.3",
     "dexie": "^4.4.7",
     "dexie-react-hooks": "^4.4.0",
     "motion": "^15.0.3",
     "next": "^15.5.31",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "server-only": "^0.0.1",
     "serwist": "^9.6.0",
     "tailwindcss": "^4.3.5",
     "zod": "^4.6.7"
@@ -49,5 +49,8 @@
     "tsx": "^4.20.3",
     "typescript": "^5.9.2",
     "vitest": "^3.2.7"
+  },
+  "engines": {
+    "node": ">=20.9.0"
   }
 }
