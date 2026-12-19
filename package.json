@@ -16,7 +16,8 @@
     "diagnose:admin": "tsx scripts/diagnose-admin.ts",
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "seed:demo": "tsx scripts/seed-demo.ts"
   },
   "dependencies": {
     "@serwist/next": "^9.6.0",

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { m } from 'motion/react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '@/lib/db/dexie';
+import { useSeedRange } from '@/hooks/use-seed-range';
 import { buildReview, formatWeekRange, weekdayName } from '@/lib/review';
 import { addDays, formatDuration, toDayKey, weekStartOf } from '@/lib/time';
 import { WeekBars } from '@/components/review/week-bars';
@@ -25,6 +26,10 @@ export function ReviewScreen() {
   const [sharing, setSharing] = useState(false);
 
   const weekEnd = addDays(weekStart, 6);
+
+  // Pull the week, plus a fortnight past it so "moved to next week" can see
+  // the tasks that were pushed out of it.
+  useSeedRange(weekStart, addDays(weekStart, 20));
 
   /**
    * `day` is only half of the compound [day+start_min] index, so there is no

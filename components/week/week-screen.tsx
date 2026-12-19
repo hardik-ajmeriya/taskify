@@ -6,6 +6,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { m } from 'motion/react';
 import { db } from '@/lib/db/dexie';
 import { usePrefs } from '@/hooks/use-profile';
+import { useSeedRange } from '@/hooks/use-seed-range';
 import { DayRibbon } from '@/components/today/day-ribbon';
 import { TaskSheet } from '@/components/shared/task-sheet';
 import { addDays, formatDuration, toDayKey, weekStartOf } from '@/lib/time';
@@ -30,6 +31,10 @@ export function WeekScreen() {
   const [openId, setOpenId] = useState<string | null>(null);
 
   const days = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
+
+  // Without this the screen showed only what this device had created: Dexie
+  // was seeded with today alone, so a new phone saw an empty week.
+  useSeedRange(days[0]!, days[6]!);
 
   const tasks = useLiveQuery(
     () =>

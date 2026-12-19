@@ -585,7 +585,7 @@ export type Database = {
       notify_kind: "plan" | "shutdown" | "review"
       sync_op: "upsert" | "delete"
       task_status: "inbox" | "planned" | "done"
-      theme_name: "daylight" | "graphite"
+      theme_name: "daylight" | "graphite" | "meadow" | "forest"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -719,7 +719,7 @@ export const Constants = {
       notify_kind: ["plan", "shutdown", "review"],
       sync_op: ["upsert", "delete"],
       task_status: ["inbox", "planned", "done"],
-      theme_name: ["daylight", "graphite"],
+      theme_name: ["daylight", "graphite", "meadow", "forest"],
     },
   },
 } as const
