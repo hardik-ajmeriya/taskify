@@ -27,7 +27,7 @@
 
 import { defaultCache } from '@serwist/next/worker';
 import type { PrecacheEntry, SerwistGlobalConfig } from 'serwist';
-import { CacheFirst, ExpirationPlugin, NetworkOnly, Serwist } from 'serwist';
+import { CacheFirst, ExpirationPlugin, NetworkFirst, NetworkOnly, Serwist } from 'serwist';
 
 declare global {
   interface WorkerGlobalScope extends SerwistGlobalConfig {
@@ -36,6 +36,9 @@ declare global {
 }
 
 declare const self: ServiceWorkerGlobalScope;
+
+/** Named here so the app can clear exactly this cache on sign-out. */
+const PAGE_CACHE = 'taskify-pages';
 
 const serwist = new Serwist({
   precacheEntries: self.__SW_MANIFEST,
@@ -72,25 +75,38 @@ const serwist = new Serwist({
       }),
     },
 
+    /**
+     * Navigations: the network, then the last copy of this page.
+     *
+     * This replaces a `fallbacks` entry pointing at /today, which could never
+     * work and was the source of
+     *
+     *     Uncaught (in promise) no-response :: [{"url":".../today"}]
+     *
+     * A fallback must be PRECACHED, and no page in this app can be. Every
+     * route is dynamic: the root layout reads headers() for the CSP nonce, so
+     * nothing is statically generated for the build to precache. The fallback
+     * therefore resolved to nothing, the strategy had no response, and it
+     * threw on every navigation the network did not answer.
+     *
+     * NetworkFirst needs no precache. The first online visit caches the
+     * document; the next offline one serves it, and the page boots and reads
+     * Dexie exactly as it would have. Cleared on sign-out — see
+     * `clearPageCache`, because this HTML is rendered for one signed-in user.
+     */
+    {
+      matcher: ({ request, url }) =>
+        request.mode === 'navigate' && url.origin === self.location.origin,
+      handler: new NetworkFirst({
+        cacheName: PAGE_CACHE,
+        networkTimeoutSeconds: 5,
+        plugins: [new ExpirationPlugin({ maxEntries: 16, maxAgeSeconds: 60 * 60 * 24 * 7 })],
+      }),
+    },
+
     ...defaultCache,
   ],
 
-  /**
-   * The offline fallback for a navigation.
-   *
-   * /today is precached, so a cold start with no connection lands on the real
-   * screen reading Dexie rather than on an "you are offline" page. That is
-   * the difference between an offline-first app and an app with an offline
-   * page.
-   */
-  fallbacks: {
-    entries: [
-      {
-        url: '/today',
-        matcher: ({ request }) => request.destination === 'document',
-      },
-    ],
-  },
 });
 
 serwist.addEventListeners();
