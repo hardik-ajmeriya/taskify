@@ -45,6 +45,8 @@ if (arg === undefined || arg.startsWith('--')) {
 const email: string = arg;
 
 const TAG = '[demo]';
+/** The stand-in calendar account the demo events hang off. */
+const DEMO_CALENDAR = 'demo@taskify.local';
 const admin = createClient(URL, SERVICE, {
   auth: { autoRefreshToken: false, persistSession: false },
 });
@@ -98,7 +100,16 @@ async function main() {
     .in('name', PROJECTS.map((p) => p.name));
 
   await admin.from('tasks').delete().eq('user_id', uid).like('notes', `${TAG}%`);
-  await admin.from('calendar_events').delete().eq('user_id', uid).like('title', `${TAG}%`);
+
+  const { data: demoAccount } = await admin
+    .from('calendar_accounts')
+    .select('id')
+    .eq('user_id', uid)
+    .eq('email', DEMO_CALENDAR)
+    .maybeSingle();
+  if (demoAccount) {
+    await admin.from('calendar_events').delete().eq('calendar_account_id', demoAccount.id);
+  }
   if (demoProjects?.length) {
     await admin
       .from('projects')
@@ -115,16 +126,12 @@ async function main() {
 
   // --------------------------------------------------------- projects ----
   const projectIds = new Map<string, string>();
-  for (const [i, p] of PROJECTS.entries()) {
+  for (const p of PROJECTS) {
     const id = randomUUID();
     projectIds.set(p.name, id);
-    const { error } = await admin.from('projects').insert({
-      id,
-      user_id: uid,
-      name: p.name,
-      color: p.color,
-      order_key: i + 1,
-    });
+    const { error } = await admin
+      .from('projects')
+      .insert({ id, user_id: uid, name: p.name, color: p.color });
     if (error) throw error;
   }
   console.log(`${PROJECTS.length} projects.`);
@@ -149,7 +156,9 @@ async function main() {
         day: dayKey,
         start_min: t.start ?? null,
         length_min: t.length,
-        status: t.done ? 'done' : t.start === undefined ? 'inbox' : 'planned',
+        // Never 'inbox' here: everything in PLAN has a day, and the
+        // tasks_status_day constraint rejects an inbox task that has one.
+        status: t.done ? 'done' : 'planned',
         order_key: order,
         done_at: t.done ? at(dayKey, (t.start ?? 540) + t.length) : null,
       });
@@ -210,19 +219,35 @@ async function main() {
   console.log(`${taskRows.length} tasks.`);
 
   // -------------------------------------------------------- calendar -----
-  const eventRows = EVENTS.map((e) => ({
-    id: randomUUID(),
-    user_id: uid,
-    external_id: `demo-${randomUUID()}`,
-    title: `${TAG} ${e.title}`,
-    starts_at: at(addDays(monday, e.offset), e.start),
-    ends_at: at(addDays(monday, e.offset), e.start + e.length),
-    all_day: false,
-    cancelled: false,
-  }));
-  const { error: eventError } = await admin.from('calendar_events').insert(eventRows);
-  if (eventError) console.warn('Calendar events skipped:', eventError.message);
-  else console.log(`${eventRows.length} calendar events.`);
+  // Events hang off a calendar_account, not off the user directly — that is
+  // how RLS reaches them. The demo therefore needs a stand-in account row,
+  // which is also what the real Google integration will create.
+  const { data: account, error: accountError } = await admin
+    .from('calendar_accounts')
+    .upsert(
+      { user_id: uid, provider: 'google', email: DEMO_CALENDAR },
+      { onConflict: 'user_id,provider,email' },
+    )
+    .select('id')
+    .single();
+
+  if (accountError || !account) {
+    console.warn('Calendar events skipped:', accountError?.message);
+  } else {
+    const eventRows = EVENTS.map((e) => ({
+      id: randomUUID(),
+      calendar_account_id: account.id,
+      google_event_id: `demo-${randomUUID()}`,
+      title: `${TAG} ${e.title}`,
+      starts_at: at(addDays(monday, e.offset), e.start),
+      ends_at: at(addDays(monday, e.offset), e.start + e.length),
+      is_all_day: false,
+      cancelled: false,
+    }));
+    const { error: eventError } = await admin.from('calendar_events').insert(eventRows);
+    if (eventError) console.warn('Calendar events skipped:', eventError.message);
+    else console.log(`${eventRows.length} calendar events.`);
+  }
 
   // --------------------------------------------------------- profile -----
   const { error: profileError } = await admin
