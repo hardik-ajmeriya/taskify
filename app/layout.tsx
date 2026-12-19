@@ -3,6 +3,7 @@ import { headers } from 'next/headers';
 import { Inter, Newsreader, Plus_Jakarta_Sans, Space_Grotesk } from 'next/font/google';
 import { MotionProvider } from '@/components/shared/motion-provider';
 import { THEME_SCRIPT } from '@/lib/theme';
+import { DevSwGuard } from '@/components/shared/dev-sw-guard';
 import './globals.css';
 
 /*
@@ -89,6 +90,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         />
       </head>
       <body>
+        {process.env.NODE_ENV === 'development' ? <DevSwGuard /> : null}
         <MotionProvider>{children}</MotionProvider>
       </body>
     </html>
